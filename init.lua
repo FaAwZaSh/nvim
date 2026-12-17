@@ -546,7 +546,6 @@ local function nvim_tree_on_attach(bufnr)
 		})
 	end
 end
-
 require("nvim-tree").setup({
 	on_attach = nvim_tree_on_attach,
 	view = {
@@ -558,6 +557,9 @@ require("nvim-tree").setup({
 	renderer = {
 		group_empty = true,
 	},
+	-- update_focused_file = {
+	-- 	enable = true,
+	-- },
 })
 vim.keymap.set("n", "<leader>e", function()
 	require("nvim-tree.api").tree.toggle()
