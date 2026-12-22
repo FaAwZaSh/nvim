@@ -58,6 +58,11 @@
       "rev": "1a9900dbfcef761be75e2161dfdc9cf14a681f3e",
       "src": "https://github.com/obsidian-nvim/obsidian.nvim"
     },
+    "pyo.nvim": {
+      "rev": "1b8f27633c136e64374f1c8db3ceb94db9d93571",
+      "src": "https://github.com/nolanmccleary/pyo.nvim",
+      "version": "'1b8f27633c136e64374f1c8db3ceb94db9d93571'"
+    },
     "render-markdown.nvim": {
       "rev": "d0eec75532054052517b493f70d9e804fb40a35c",
       "src": "https://github.com/MeanderingProgrammer/render-markdown.nvim"
