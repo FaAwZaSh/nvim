@@ -3,8 +3,7 @@ vim.opt.termguicolors = true
 local is_win = vim.fn.has("win32") == 1
 
 -- Point Neovim's Python provider to its dedicated venv if created (for molten-nvim)
-local nvim_venv_py = is_win
-	and (vim.fn.stdpath("data") .. "\\venv\\Scripts\\python.exe")
+local nvim_venv_py = is_win and (vim.fn.stdpath("data") .. "\\venv\\Scripts\\python.exe")
 	or vim.fn.expand("~/.local/share/nvim/venv/bin/python")
 if vim.fn.executable(nvim_venv_py) == 1 then
 	vim.g.python3_host_prog = nvim_venv_py
@@ -12,10 +11,14 @@ end
 
 -- installed early so it's available before colorscheme() runs below
 -- (the rest of the plugin list is installed further down, near PLUGINS)
-vim.pack.add({ "https://github.com/savq/melange-nvim" })
+-- Previous theme:
+-- vim.pack.add({ "https://github.com/savq/melange-nvim" })
+-- vim.opt.background = "dark" -- set to "light" for the light variant
+-- vim.cmd.colorscheme("melange")
 
-vim.opt.background = "dark" -- set to "light" for the light variant
-vim.cmd.colorscheme("melange")
+vim.pack.add({ "https://github.com/folke/tokyonight.nvim" })
+vim.opt.background = "dark"
+vim.cmd.colorscheme("tokyonight-night")
 
 local function set_transparent() -- set UI component to transparent
 	local groups = {
@@ -247,11 +250,15 @@ vim.api.nvim_create_autocmd("BufWritePre", {
 	end,
 })
 
--- highlight yanked text
+-- highlight yanked text (uses hl_op on newer Neovim to avoid on_yank deprecation)
 vim.api.nvim_create_autocmd("TextYankPost", {
 	group = augroup,
 	callback = function()
-		vim.hl.on_yank()
+		if vim.hl.hl_op then
+			vim.hl.hl_op()
+		else
+			vim.hl.on_yank()
+		end
 	end,
 })
 
@@ -422,7 +429,12 @@ vim.g.molten_wrap_output = true
 
 vim.keymap.set("n", "<leader>mi", ":MoltenInit<CR>", { silent = true, desc = "Initialize Molten kernel" })
 vim.keymap.set("n", "<leader>ml", ":MoltenEvaluateLine<CR>", { silent = true, desc = "Evaluate current line" })
-vim.keymap.set("v", "<leader>mv", ":<C-u>MoltenEvaluateVisual<CR>gv", { silent = true, desc = "Evaluate visual selection" })
+vim.keymap.set(
+	"v",
+	"<leader>mv",
+	":<C-u>MoltenEvaluateVisual<CR>gv",
+	{ silent = true, desc = "Evaluate visual selection" }
+)
 vim.keymap.set("n", "<leader>mr", ":MoltenReevaluateCell<CR>", { silent = true, desc = "Re-evaluate cell" })
 vim.keymap.set("n", "<leader>md", ":MoltenDelete<CR>", { silent = true, desc = "Delete cell output" })
 vim.keymap.set("n", "<leader>mo", ":MoltenEnterOutput<CR>", { silent = true, desc = "Enter output window" })
@@ -590,7 +602,8 @@ require("mini.icons").setup({})
 
 require("lualine").setup({
 	options = {
-		theme = "melange",
+		-- theme = "melange",
+		theme = "tokyonight-night",
 		icons_enabled = true,
 		component_separators = { left = "", right = "" },
 		section_separators = { left = "", right = "" },
