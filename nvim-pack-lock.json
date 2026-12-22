@@ -37,6 +37,10 @@
       "rev": "bedea63819c618e007e7c40059fc6e72d598c8df",
       "src": "https://github.com/benlubas/molten-nvim"
     },
+    "monokai.nvim": {
+      "rev": "759be78d722e306e4a3aac9cc0738f1be86a1ab8",
+      "src": "https://github.com/tanvirtin/monokai.nvim"
+    },
     "nvim-lspconfig": {
       "rev": "06aa01dd2fbc5ae0b0da17789c04d1a2c793e731",
       "src": "https://www.github.com/neovim/nvim-lspconfig"
