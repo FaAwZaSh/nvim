@@ -26,7 +26,7 @@ autocmd("PackChanged", { -- must be defined before vim.pack.add
 })
 
 vim.pack.add({
-  "https://github.com/tanvirtin/monokai.nvim",
+	"https://github.com/tanvirtin/monokai.nvim",
 	-- "https://github.com/folke/tokyonight.nvim",
 	"https://www.github.com/echasnovski/mini.nvim",
 	"https://github.com/nvim-lualine/lualine.nvim",
@@ -158,7 +158,9 @@ map("n", "<C-Up>", ":resize +2<CR>", { desc = "Increase window height" })
 map("n", "<C-Down>", ":resize -2<CR>", { desc = "Decrease window height" })
 map("n", "<C-Left>", ":vertical resize -2<CR>", { desc = "Decrease window width" })
 map("n", "<C-Right>", ":vertical resize +2<CR>", { desc = "Increase window width" })
-
+map({ "n", "x" }, "<leader>fm", function()
+	vim.lsp.buf.format({ name = "efm", timeout_ms = 2000 })
+end, { desc = "Format buffer or selection (efm)" })
 -- Move between Neovim windows, continuing into tmux panes at the edge
 local last_was_tmux = false
 autocmd("WinEnter", {
@@ -356,8 +358,8 @@ end
 
 require("lualine").setup({
 	options = {
-	--	theme = "tokyonight-night",
-    theme = "auto",
+		--	theme = "tokyonight-night",
+		theme = "auto",
 		component_separators = { left = "", right = "" },
 		section_separators = { left = "", right = "" },
 	},
@@ -612,12 +614,15 @@ local languages = {
 }
 vim.lsp.config("efm", {
 	filetypes = vim.tbl_keys(languages),
-	init_options = { documentFormatting = true },
+	init_options = {
+		documentFormatting = true,
+		documentRangeFormatting = true,
+	},
 	settings = { languages = languages },
-	-- keep efm off raw notebooks: they are "python" buffers, but contain markdown cells too
 	root_dir = function(bufnr, on_dir)
-		if not vim.api.nvim_buf_get_name(bufnr):match("%.ipynb$") then
-			on_dir(vim.fs.root(bufnr, ".git"))
+		local name = vim.api.nvim_buf_get_name(bufnr)
+		if not name:match("%.ipynb$") then
+			on_dir(vim.fs.root(bufnr, ".git") or vim.fs.dirname(name))
 		end
 	end,
 })
