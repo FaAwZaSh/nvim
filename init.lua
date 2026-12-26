@@ -94,6 +94,16 @@ vim.opt.pumblend = 10
 vim.opt.conceallevel = 2
 vim.opt.synmaxcol = 300
 vim.opt.fillchars = { eob = " " } -- hide "~" on empty lines
+vim.opt.list = true
+vim.opt.listchars = { tab = "│ ", leadmultispace = "│ ", trail = " " }
+local function update_listchars()
+	local sw = vim.fn.shiftwidth()
+	if sw >= 2 then
+		vim.opt_local.listchars = { tab = "│ ", leadmultispace = "│" .. (" "):rep(sw - 1), trail = " " }
+	end
+end
+autocmd({ "BufWinEnter", "FileType" }, { callback = update_listchars })
+autocmd("OptionSet", { pattern = { "shiftwidth", "tabstop" }, callback = update_listchars })
 vim.o.winborder = "rounded"
 
 vim.opt.backup = false
@@ -350,11 +360,20 @@ require("mini.comment").setup({
 
 -- stylua: ignore
 for _, module in ipairs({
-	"ai", "move", "surround", "cursorword", "indentscope", "pairs",
+	"ai", "move", "surround", "cursorword", "pairs",
 	"trailspace", "bufremove", "notify", "icons", "git",
 }) do
 	require("mini." .. module).setup()
 end
+
+local indentscope = require("mini.indentscope")
+indentscope.setup({
+	symbol = "│",
+	draw = {
+		delay = 0,
+		animation = indentscope.gen_animation.none(),
+	},
+})
 
 require("lualine").setup({
 	options = {
