@@ -96,14 +96,47 @@ vim.opt.synmaxcol = 300
 vim.opt.fillchars = { eob = " " } -- hide "~" on empty lines
 vim.opt.list = true
 vim.opt.listchars = { tab = "│ ", leadmultispace = "│ ", trail = " " }
-local function update_listchars()
-	local sw = vim.fn.shiftwidth()
-	if sw >= 2 then
-		vim.opt_local.listchars = { tab = "│ ", leadmultispace = "│" .. (" "):rep(sw - 1), trail = " " }
+local function set_listchars(width)
+	if width >= 2 then
+		vim.opt_local.listchars = { tab = "│ ", leadmultispace = "│" .. (" "):rep(width - 1), trail = " " }
 	end
 end
-autocmd({ "BufWinEnter", "FileType" }, { callback = update_listchars })
-autocmd("OptionSet", { pattern = { "shiftwidth", "tabstop" }, callback = update_listchars })
+local function detect_indent_width(buf)
+	local counts, prev = {}, 0
+	for _, line in ipairs(vim.api.nvim_buf_get_lines(buf, 0, 500, false)) do
+		local spaces = line:match("^( +)[^ ]")
+		if spaces then
+			local n = #spaces
+			local d = math.abs(n - prev)
+			if d >= 2 and d <= 8 then
+				counts[d] = (counts[d] or 0) + 1
+			end
+			prev = n
+		elseif line:match("^[^%s]") then
+			prev = 0
+		end
+	end
+	local best, best_n = nil, 0
+	for width, n in pairs(counts) do
+		if n > best_n or (n == best_n and width < best) then
+			best, best_n = width, n
+		end
+	end
+	return best or vim.fn.shiftwidth()
+end
+autocmd({ "BufReadPost", "BufWinEnter", "FileType" }, {
+	callback = function(ev)
+		if ev.buf == vim.api.nvim_get_current_buf() then
+			set_listchars(detect_indent_width(ev.buf))
+		end
+	end,
+})
+autocmd("OptionSet", {
+	pattern = { "shiftwidth", "tabstop" },
+	callback = function()
+		set_listchars(vim.fn.shiftwidth())
+	end,
+})
 vim.o.winborder = "rounded"
 
 vim.opt.backup = false
